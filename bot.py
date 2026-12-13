@@ -16,6 +16,7 @@ class Bot:
         self.thinking = False
         self.dictionary = None
         self.interrupted = False
+        self._task = None
 
         self.initialize_dictionary()
 
@@ -25,9 +26,16 @@ class Bot:
     def think(self):
         print("bot is thinking for {} sec".format(settings.BOT_DELAY))
 
-        asyncio.ensure_future(self.play_word())
+        self._task = asyncio.ensure_future(self.play_word())
 
         print("bot is done thinking")
+
+    def cancel(self):
+        self.interrupted = True
+        self.thinking = False
+        if self._task and not self._task.done():
+            self._task.cancel()
+        self._task = None
 
     def initialize_dictionary(self):
         self.dictionary = defaultdict(list)
@@ -42,8 +50,15 @@ class Bot:
         Waits the delay, finds a word and plays it.
         """
         self.thinking = True
-        await asyncio.sleep(settings.BOT_DELAY)
+        try:
+            await asyncio.sleep(settings.BOT_DELAY)
+        except asyncio.CancelledError:
+            self.thinking = False
+            return
         self.thinking = False
+
+        if self.game.bot is not self:
+            return
 
         words = self.game.all_words
         free = self.game.free_tiles

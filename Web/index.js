@@ -15,8 +15,8 @@ $().ready(function () {
 function connect() {
     playerName = $("#playerName").val()
 
-    ws_url = "wss://" + location.host + "/connect"; // USE FOR HEROKU
-    // ws_url = "ws://" + location.host + "/connect"; // USE FOR LOCAL TESTING
+    var ws_protocol = location.protocol === "https:" ? "wss://" : "ws://";
+    ws_url = ws_protocol + location.host + "/connect";
     console.log(location.host);
     ws = new WebSocket(ws_url);
     ws.onopen = openHandler;

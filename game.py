@@ -97,10 +97,14 @@ class Game:
 
         self.update_play_field()
         if len(self._players) == 0:
+            if self.bot:
+                self.bot.cancel()
+                self.bot = None
             self.finished = True
 
     def create_bot(self):
         if self.bot:
+            self.bot.cancel()
             self.bot = None
         self._last_id += 1
         bot_id = self._last_id
@@ -117,6 +121,7 @@ class Game:
         if not self.bot:
             return None
         name = self.bot.name
+        self.bot.cancel()
         self.bot = None
 
         self.send_all("dc", name)
